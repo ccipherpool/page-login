@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Créer un nouveau mot de passe</title>
+<title>Modifier le mot de passe</title>
 
 <style>
 * {
@@ -28,13 +28,13 @@ body {
 h1 {
   font-size: 30px;
   margin-bottom: 15px;
-  letter-spacing: -.5px;
 }
 
 .description {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 25px;
-  margin-bottom: 20px;
+  color: #eee;
+  margin-bottom: 25px;
 }
 
 .account {
@@ -43,15 +43,8 @@ h1 {
   padding: 18px 22px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 26px;
-  gap: 12px;
-}
-
-.account-left {
-  display: flex;
-  align-items: center;
   gap: 15px;
+  margin-bottom: 28px;
 }
 
 .avatar {
@@ -71,19 +64,14 @@ h1 {
 
 .account-info {
   color: #aaa;
-  font-size: 16px;
+  font-size: 15px;
   margin-top: 5px;
 }
 
-.arrow {
-  font-size: 27px;
-  color: #aaa;
-}
-
-.password-area {
+.fields {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
 }
 
 .input-box {
@@ -92,19 +80,19 @@ h1 {
 
 input {
   width: 100%;
-  height: 78px;
+  height: 76px;
   background: transparent;
   border: 1px solid #555;
-  border-radius: 19px;
-  padding: 0 65px 0 20px;
+  border-radius: 18px;
+  padding: 0 100px 0 20px;
   color: white;
-  font-size: 18px;
+  font-size: 17px;
   outline: none;
   transition: .2s;
 }
 
 input:focus {
-  border-color: #1877f2;
+  border-color: #398bff;
 }
 
 input::placeholder {
@@ -117,15 +105,15 @@ input::placeholder {
   top: 50%;
   transform: translateY(-50%);
   color: #aaa;
-  cursor: pointer;
   font-size: 13px;
   font-weight: bold;
+  cursor: pointer;
 }
 
 button {
   width: 100%;
-  height: 55px;
-  border: 0;
+  height: 58px;
+  border: none;
   border-radius: 30px;
   font-size: 17px;
   font-weight: bold;
@@ -136,6 +124,7 @@ button {
 .primary {
   background: #0866ff;
   color: white;
+  margin-top: 5px;
 }
 
 .primary:hover {
@@ -150,37 +139,28 @@ button {
 .secondary {
   background: #292929;
   color: #ddd;
-  margin-top: -12px;
-}
-
-.secondary:hover {
-  background: #353535;
+  margin-top: -7px;
 }
 
 .message {
   display: none;
+  padding: 14px;
+  background: #292929;
+  border-radius: 10px;
   font-size: 14px;
   line-height: 21px;
-  padding: 12px;
-  border-radius: 10px;
-  background: #292929;
 }
 
 .note {
   color: #aaa;
-  font-size: 17px;
-  line-height: 25px;
-  margin-top: 18px;
-}
-
-.note span {
-  color: #398bff;
-  font-weight: bold;
+  font-size: 15px;
+  line-height: 23px;
+  margin-top: 20px;
 }
 
 @media(max-width:600px) {
   .wrapper {
-    margin: 45px auto;
+    margin: 40px auto;
   }
 
   h1 {
@@ -191,17 +171,9 @@ button {
     font-size: 16px;
   }
 
-  .account {
-    padding: 15px;
-  }
-
-  .account-info {
-    font-size: 13px;
-  }
-
   input {
     height: 65px;
-    font-size: 16px;
+    font-size: 15px;
   }
 }
 </style>
@@ -211,43 +183,68 @@ button {
 
 <main class="wrapper">
 
-<h1>Créez un nouveau mot de passe</h1>
+<h1>Modifier votre mot de passe</h1>
 
 <p class="description">
 Choisissez un nouveau mot de passe sécurisé pour votre compte de démonstration.
-Utilisez au moins 8 caractères.
 </p>
 
 <div class="account">
-  <div class="account-left">
-    <div class="avatar">🔐</div>
-    <div>
-      <div class="account-name">Compte de démonstration</div>
-      <div class="account-info">Utilisateur test · Espace sécurisé</div>
-    </div>
+  <div class="avatar">🔐</div>
+  <div>
+    <div class="account-name">Compte de démonstration</div>
+    <div class="account-info">Espace sécurisé · Utilisateur test</div>
   </div>
-  <div class="arrow">›</div>
 </div>
 
-<form id="form" class="password-area">
+<form id="passwordForm" class="fields">
 
   <div class="input-box">
     <input
-      id="password"
       type="password"
+      id="currentPassword"
+      placeholder="Mot de passe actuel"
+      required
+      autocomplete="off"
+    >
+    <span class="show" onclick="toggle('currentPassword',this)">
+      Afficher
+    </span>
+  </div>
+
+  <div class="input-box">
+    <input
+      type="password"
+      id="newPassword"
       placeholder="Nouveau mot de passe"
       minlength="8"
       required
-      autocomplete="new-password"
+      autocomplete="off"
     >
-    <span class="show" onclick="toggle()">Afficher</span>
+    <span class="show" onclick="toggle('newPassword',this)">
+      Afficher
+    </span>
   </div>
 
-  <button class="primary" id="continue" type="submit">
+  <div class="input-box">
+    <input
+      type="password"
+      id="confirmPassword"
+      placeholder="Confirmer le nouveau mot de passe"
+      minlength="8"
+      required
+      autocomplete="off"
+    >
+    <span class="show" onclick="toggle('confirmPassword',this)">
+      Afficher
+    </span>
+  </div>
+
+  <button type="submit" class="primary" id="submitBtn">
     Continuer
   </button>
 
-  <button class="secondary" type="button" onclick="resetForm()">
+  <button type="button" class="secondary" onclick="resetForm()">
     Ignorer
   </button>
 
@@ -256,42 +253,75 @@ Utilisez au moins 8 caractères.
 </form>
 
 <p class="note">
-Cette interface est une démonstration locale.
-Aucun mot de passe n'est envoyé ou enregistré.
+Interface de démonstration uniquement.
+Aucune information de connexion n'est envoyée ni enregistrée.
 </p>
 
 </main>
 
 <script>
-const input = document.getElementById("password");
-const message = document.getElementById("message");
 
-function toggle() {
-  const show = input.type === "password";
-  input.type = show ? "text" : "password";
-  document.querySelector(".show").textContent =
-    show ? "Masquer" : "Afficher";
+function toggle(id, element) {
+  const field = document.getElementById(id);
+
+  if (field.type === "password") {
+    field.type = "text";
+    element.textContent = "Masquer";
+  } else {
+    field.type = "password";
+    element.textContent = "Afficher";
+  }
 }
 
-document.getElementById("form").addEventListener("submit", e => {
+const form = document.getElementById("passwordForm");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", function(e) {
   e.preventDefault();
+
+  const current = document.getElementById("currentPassword").value;
+  const newPass = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("confirmPassword").value;
 
   message.style.display = "block";
 
-  if (input.value.length < 8) {
-    message.textContent =
-      "Le mot de passe doit contenir au moins 8 caractères.";
+  if (!current) {
+    message.textContent = "Veuillez remplir le mot de passe actuel.";
+    return;
+  }
+
+  if (newPass.length < 8) {
+    message.textContent = "Le nouveau mot de passe doit contenir au moins 8 caractères.";
+    return;
+  }
+
+  if (newPass === current) {
+    message.textContent = "Choisissez un mot de passe différent.";
+    return;
+  }
+
+  if (newPass !== confirm) {
+    message.textContent = "Les mots de passe ne correspondent pas.";
     return;
   }
 
   message.textContent =
-    "Démonstration réussie ! Aucun changement réel n'a été effectué.";
+    "Validation de démonstration réussie. Aucun mot de passe n'a été modifié.";
 });
 
 function resetForm() {
-  input.value = "";
+  form.reset();
   message.style.display = "none";
+
+  document.querySelectorAll(".show").forEach(el => {
+    el.textContent = "Afficher";
+  });
+
+  document.querySelectorAll("input").forEach(el => {
+    el.type = "password";
+  });
 }
+
 </script>
 
 </body>
