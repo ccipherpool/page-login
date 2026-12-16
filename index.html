@@ -1,396 +1,297 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reset Password</title>
+<title>Créer un nouveau mot de passe</title>
 
 <style>
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
 }
 
 body {
-    min-height: 100vh;
-    background: #fafafa;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-}
-
-.container {
-    width: 100%;
-    max-width: 390px;
-    background: white;
-    border: 1px solid #dbdbdb;
-    padding: 35px 35px 25px;
-    text-align: center;
-}
-
-.logo {
-    font-family: cursive;
-    font-size: 42px;
-    font-weight: bold;
-    margin-bottom: 30px;
-    letter-spacing: -2px;
-}
-
-.lock {
-    width: 85px;
-    height: 85px;
-    border: 2px solid #262626;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 0 auto 20px;
-    font-size: 36px;
-}
-
-h2 {
-    font-size: 17px;
-    margin-bottom: 12px;
-}
-
-.description {
-    color: #737373;
-    font-size: 13px;
-    line-height: 20px;
-    margin-bottom: 25px;
-}
-
-.field {
-    position: relative;
-    margin-bottom: 12px;
-}
-
-input {
-    width: 100%;
-    padding: 14px 42px 14px 12px;
-    border: 1px solid #dbdbdb;
-    border-radius: 4px;
-    background: #fafafa;
-    font-size: 13px;
-    outline: none;
-}
-
-input:focus {
-    border-color: #a8a8a8;
-}
-
-.eye {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    cursor: pointer;
-    font-size: 12px;
-    color: #262626;
-    user-select: none;
-}
-
-.strength {
-    height: 4px;
-    background: #eee;
-    margin: 12px 0 7px;
-    border-radius: 5px;
-    overflow: hidden;
-}
-
-.strength-bar {
-    height: 100%;
-    width: 0;
-    transition: .3s;
-}
-
-.strength-text {
-    text-align: left;
-    font-size: 11px;
-    color: #737373;
-    margin-bottom: 18px;
-}
-
-.rules {
-    text-align: left;
-    margin-bottom: 20px;
-    font-size: 11px;
-    color: #737373;
-    line-height: 23px;
-}
-
-.rules span {
-    display: block;
-}
-
-.valid {
-    color: #168a45;
-}
-
-.invalid {
-    color: #737373;
-}
-
-button {
-    width: 100%;
-    padding: 11px;
-    background: #0095f6;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 14px;
-    transition: .2s;
-}
-
-button:hover {
-    background: #1877f2;
-}
-
-button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-.message {
-    font-size: 12px;
-    margin-top: 15px;
-    display: none;
-    line-height: 18px;
-}
-
-.error {
-    color: #ed4956;
-}
-
-.success {
-    color: #168a45;
-}
-
-.back {
-    display: block;
-    margin-top: 25px;
-    font-size: 12px;
-    font-weight: bold;
-    color: #262626;
-    text-decoration: none;
-}
-
-.footer {
-    max-width: 390px;
-    width: 100%;
-    text-align: center;
-    margin-top: 15px;
-    color: #737373;
-    font-size: 11px;
+  background: #1c1c1c;
+  color: #f5f5f5;
+  min-height: 100vh;
 }
 
 .wrapper {
-    width: 100%;
-    max-width: 390px;
+  width: min(755px, calc(100% - 36px));
+  margin: 65px auto;
 }
 
-@media(max-width:450px) {
-    body {
-        background: white;
-        padding: 0;
-    }
+h1 {
+  font-size: 30px;
+  margin-bottom: 15px;
+  letter-spacing: -.5px;
+}
 
-    .container {
-        border: none;
-        padding: 30px 25px;
-    }
+.description {
+  font-size: 19px;
+  line-height: 25px;
+  margin-bottom: 20px;
+}
+
+.account {
+  background: #101010;
+  border-radius: 20px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 26px;
+  gap: 12px;
+}
+
+.account-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#1877f2,#8b5cf6);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+}
+
+.account-name {
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.account-info {
+  color: #aaa;
+  font-size: 16px;
+  margin-top: 5px;
+}
+
+.arrow {
+  font-size: 27px;
+  color: #aaa;
+}
+
+.password-area {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.input-box {
+  position: relative;
+}
+
+input {
+  width: 100%;
+  height: 78px;
+  background: transparent;
+  border: 1px solid #555;
+  border-radius: 19px;
+  padding: 0 65px 0 20px;
+  color: white;
+  font-size: 18px;
+  outline: none;
+  transition: .2s;
+}
+
+input:focus {
+  border-color: #1877f2;
+}
+
+input::placeholder {
+  color: #aaa;
+}
+
+.show {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #aaa;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+button {
+  width: 100%;
+  height: 55px;
+  border: 0;
+  border-radius: 30px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.primary {
+  background: #0866ff;
+  color: white;
+}
+
+.primary:hover {
+  background: #1877f2;
+}
+
+.primary:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #292929;
+  color: #ddd;
+  margin-top: -12px;
+}
+
+.secondary:hover {
+  background: #353535;
+}
+
+.message {
+  display: none;
+  font-size: 14px;
+  line-height: 21px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #292929;
+}
+
+.note {
+  color: #aaa;
+  font-size: 17px;
+  line-height: 25px;
+  margin-top: 18px;
+}
+
+.note span {
+  color: #398bff;
+  font-weight: bold;
+}
+
+@media(max-width:600px) {
+  .wrapper {
+    margin: 45px auto;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  .description {
+    font-size: 16px;
+  }
+
+  .account {
+    padding: 15px;
+  }
+
+  .account-info {
+    font-size: 13px;
+  }
+
+  input {
+    height: 65px;
+    font-size: 16px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<div class="wrapper">
+<main class="wrapper">
 
-<div class="container">
-
-<div class="logo">Instagram</div>
-
-<div class="lock">🔒</div>
-
-<h2>Create a new password</h2>
+<h1>Créez un nouveau mot de passe</h1>
 
 <p class="description">
-Your new password must be different from previously used passwords.
+Choisissez un nouveau mot de passe sécurisé pour votre compte de démonstration.
+Utilisez au moins 8 caractères.
 </p>
 
-<form id="resetForm">
-
-<div class="field">
-<input
-type="password"
-id="password"
-placeholder="New password"
-autocomplete="new-password"
-required
->
-<span class="eye" onclick="togglePassword('password',this)">Show</span>
+<div class="account">
+  <div class="account-left">
+    <div class="avatar">🔐</div>
+    <div>
+      <div class="account-name">Compte de démonstration</div>
+      <div class="account-info">Utilisateur test · Espace sécurisé</div>
+    </div>
+  </div>
+  <div class="arrow">›</div>
 </div>
 
-<div class="strength">
-<div class="strength-bar" id="bar"></div>
-</div>
+<form id="form" class="password-area">
 
-<div class="strength-text" id="strengthText">
-Password strength
-</div>
+  <div class="input-box">
+    <input
+      id="password"
+      type="password"
+      placeholder="Nouveau mot de passe"
+      minlength="8"
+      required
+      autocomplete="new-password"
+    >
+    <span class="show" onclick="toggle()">Afficher</span>
+  </div>
 
-<div class="rules">
-<span id="r1">○ At least 8 characters</span>
-<span id="r2">○ One uppercase letter</span>
-<span id="r3">○ One lowercase letter</span>
-<span id="r4">○ One number</span>
-<span id="r5">○ One special character</span>
-</div>
+  <button class="primary" id="continue" type="submit">
+    Continuer
+  </button>
 
-<div class="field">
-<input
-type="password"
-id="confirm"
-placeholder="Confirm new password"
-autocomplete="new-password"
-required
->
-<span class="eye" onclick="togglePassword('confirm',this)">Show</span>
-</div>
+  <button class="secondary" type="button" onclick="resetForm()">
+    Ignorer
+  </button>
 
-<button type="submit" id="submitBtn">
-Reset Password
-</button>
-
-<div class="message" id="message"></div>
+  <div class="message" id="message"></div>
 
 </form>
 
-<a href="#" class="back">Back to login</a>
+<p class="note">
+Cette interface est une démonstration locale.
+Aucun mot de passe n'est envoyé ou enregistré.
+</p>
 
-</div>
-
-<div class="footer">
-© Instagram
-</div>
-
-</div>
+</main>
 
 <script>
-
-const password = document.getElementById("password");
-const confirmPassword = document.getElementById("confirm");
-const bar = document.getElementById("bar");
-const strengthText = document.getElementById("strengthText");
+const input = document.getElementById("password");
 const message = document.getElementById("message");
 
-function togglePassword(id, element) {
-    const input = document.getElementById(id);
-
-    if (input.type === "password") {
-        input.type = "text";
-        element.textContent = "Hide";
-    } else {
-        input.type = "password";
-        element.textContent = "Show";
-    }
+function toggle() {
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  document.querySelector(".show").textContent =
+    show ? "Masquer" : "Afficher";
 }
 
-function updateRule(id, condition) {
-    const element = document.getElementById(id);
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
 
-    element.className = condition ? "valid" : "invalid";
+  message.style.display = "block";
 
-    element.textContent =
-        (condition ? "✓ " : "○ ") +
-        element.textContent.substring(2);
+  if (input.value.length < 8) {
+    message.textContent =
+      "Le mot de passe doit contenir au moins 8 caractères.";
+    return;
+  }
+
+  message.textContent =
+    "Démonstration réussie ! Aucun changement réel n'a été effectué.";
+});
+
+function resetForm() {
+  input.value = "";
+  message.style.display = "none";
 }
-
-password.addEventListener("input", function() {
-
-    const value = password.value;
-
-    const checks = [
-        value.length >= 8,
-        /[A-Z]/.test(value),
-        /[a-z]/.test(value),
-        /[0-9]/.test(value),
-        /[^A-Za-z0-9]/.test(value)
-    ];
-
-    checks.forEach((check, index) => {
-        updateRule("r" + (index + 1), check);
-    });
-
-    const score = checks.filter(Boolean).length;
-
-    const levels = [
-        {width:"0%", text:"Password strength", color:"#eee"},
-        {width:"20%", text:"Very weak", color:"#ed4956"},
-        {width:"40%", text:"Weak", color:"#ed4956"},
-        {width:"60%", text:"Medium", color:"#ff9800"},
-        {width:"80%", text:"Good", color:"#4caf50"},
-        {width:"100%", text:"Strong", color:"#168a45"}
-    ];
-
-    bar.style.width = levels[score].width;
-    bar.style.background = levels[score].color;
-    strengthText.textContent = levels[score].text;
-
-});
-
-document.getElementById("resetForm").addEventListener("submit", function(e) {
-
-    e.preventDefault();
-
-    message.style.display = "block";
-    message.className = "message error";
-
-    const p = password.value;
-    const c = confirmPassword.value;
-
-    if (p.length < 8 ||
-        !/[A-Z]/.test(p) ||
-        !/[a-z]/.test(p) ||
-        !/[0-9]/.test(p) ||
-        !/[^A-Za-z0-9]/.test(p)) {
-
-        message.textContent = "Please meet all password requirements.";
-        return;
-    }
-
-    if (p !== c) {
-        message.textContent = "Passwords do not match.";
-        return;
-    }
-
-    const btn = document.getElementById("submitBtn");
-
-    btn.disabled = true;
-    btn.textContent = "Processing...";
-
-    // DEMO ONLY:
-    // Connect your server's password-reset endpoint here.
-    // Never store or send passwords to an unrelated service.
-
-    setTimeout(() => {
-        message.className = "message success";
-        message.textContent = "Demo successful! Connect your backend to actually reset the password.";
-
-        btn.disabled = false;
-        btn.textContent = "Reset Password";
-
-    }, 1200);
-
-});
-
 </script>
 
 </body>
