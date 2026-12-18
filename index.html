@@ -1,327 +1,407 @@
 
+<?php
+session_start();
+
+/* CONFIGURATION */
+$adminPassword = 'DemoAdmin2026!';
+
+/* DATABASE */
+$db = new PDO('sqlite:' . __DIR__ . '/demo.sqlite');
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+$db->exec("
+CREATE TABLE IF NOT EXISTS attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+)
+");
+
+/* ADMIN LOGIN */
+if (isset($_POST['admin_password'])) {
+    if (hash_equals($adminPassword, $_POST['admin_password'])) {
+        session_regenerate_id(true);
+        $_SESSION['demo_admin'] = true;
+    } else {
+        $adminError = 'Mot de passe incorrect.';
+    }
+}
+
+/* ADMIN LOGOUT */
+if (isset($_GET['logout'])) {
+    unset($_SESSION['demo_admin']);
+    session_regenerate_id(true);
+    header('Location: index.php?admin');
+    exit;
+}
+
+/* PASSWORD DEMO */
+$message = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && isset($_POST['demo_submit'])) {
+
+    $new = $_POST['new_password'] ?? '';
+    $confirm = $_POST['confirm_password'] ?? '';
+
+    if (strlen($new) < 8) {
+        $message = 'Le mot de passe doit contenir au moins 8 caractères.';
+        $status = 'Échec';
+    } elseif ($new !== $confirm) {
+        $message = 'Les mots de passe ne correspondent pas.';
+        $status = 'Échec';
+    } else {
+        $message = 'Validation de démonstration réussie. Aucun mot de passe enregistré.';
+        $status = 'Réussie';
+    }
+
+    $stmt = $db->prepare(
+        "INSERT INTO attempts (username, status) VALUES (?, ?)"
+    );
+
+    $stmt->execute(['Utilisateur démo', $status]);
+}
+
+/* ADMIN DATA */
+$isAdmin = !empty($_SESSION['demo_admin']);
+$attempts = [];
+
+if ($isAdmin) {
+    $attempts = $db->query(
+        "SELECT * FROM attempts ORDER BY id DESC"
+    )->fetchAll(PDO::FETCH_ASSOC);
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modifier le mot de passe</title>
 
 <style>
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: Arial, sans-serif;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
 }
 
 body {
-  background: #1c1c1c;
-  color: #f5f5f5;
-  min-height: 100vh;
+    background: #1c1c1c;
+    color: #f5f5f5;
+    min-height: 100vh;
 }
 
 .wrapper {
-  width: min(755px, calc(100% - 36px));
-  margin: 65px auto;
+    width: min(755px, calc(100% - 36px));
+    margin: 55px auto;
 }
 
 h1 {
-  font-size: 30px;
-  margin-bottom: 15px;
+    font-size: 30px;
+    margin-bottom: 15px;
 }
 
 .description {
-  font-size: 18px;
-  line-height: 25px;
-  color: #eee;
-  margin-bottom: 25px;
+    font-size: 17px;
+    line-height: 25px;
+    color: #eee;
+    margin-bottom: 25px;
 }
 
 .account {
-  background: #101010;
-  border-radius: 20px;
-  padding: 18px 22px;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 28px;
+    background: #101010;
+    border-radius: 20px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 28px;
 }
 
 .avatar {
-  width: 43px;
-  height: 43px;
-  border-radius: 50%;
-  background: linear-gradient(135deg,#1877f2,#8b5cf6);
-  display: grid;
-  place-items: center;
-  font-size: 21px;
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#1877f2,#8b5cf6);
+    display: grid;
+    place-items: center;
+    font-size: 21px;
 }
 
 .account-name {
-  font-size: 17px;
-  font-weight: bold;
+    font-size: 17px;
+    font-weight: bold;
 }
 
 .account-info {
-  color: #aaa;
-  font-size: 15px;
-  margin-top: 5px;
+    color: #aaa;
+    font-size: 15px;
+    margin-top: 5px;
 }
 
 .fields {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
 }
 
 .input-box {
-  position: relative;
+    position: relative;
 }
 
 input {
-  width: 100%;
-  height: 76px;
-  background: transparent;
-  border: 1px solid #555;
-  border-radius: 18px;
-  padding: 0 100px 0 20px;
-  color: white;
-  font-size: 17px;
-  outline: none;
-  transition: .2s;
+    width: 100%;
+    height: 70px;
+    background: transparent;
+    border: 1px solid #555;
+    border-radius: 18px;
+    padding: 0 20px;
+    color: white;
+    font-size: 16px;
+    outline: none;
 }
 
 input:focus {
-  border-color: #398bff;
+    border-color: #398bff;
 }
 
 input::placeholder {
-  color: #aaa;
+    color: #aaa;
 }
 
 .show {
-  position: absolute;
-  right: 20px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #aaa;
-  font-size: 13px;
-  font-weight: bold;
-  cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
 }
 
 button {
-  width: 100%;
-  height: 58px;
-  border: none;
-  border-radius: 30px;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: .2s;
+    width: 100%;
+    height: 58px;
+    border: none;
+    border-radius: 30px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
 }
 
 .primary {
-  background: #0866ff;
-  color: white;
-  margin-top: 5px;
-}
-
-.primary:hover {
-  background: #1877f2;
-}
-
-.primary:disabled {
-  opacity: .5;
-  cursor: not-allowed;
+    background: #0866ff;
+    color: white;
 }
 
 .secondary {
-  background: #292929;
-  color: #ddd;
-  margin-top: -7px;
+    background: #292929;
+    color: #ddd;
 }
 
 .message {
-  display: none;
-  padding: 14px;
-  background: #292929;
-  border-radius: 10px;
-  font-size: 14px;
-  line-height: 21px;
+    padding: 14px;
+    background: #292929;
+    border-radius: 10px;
+    margin-top: 20px;
+    line-height: 22px;
 }
 
 .note {
-  color: #aaa;
-  font-size: 15px;
-  line-height: 23px;
-  margin-top: 20px;
+    color: #aaa;
+    font-size: 14px;
+    line-height: 23px;
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 25px;
+    background: #101010;
+}
+
+th, td {
+    border: 1px solid #444;
+    padding: 13px;
+    text-align: left;
+}
+
+th {
+    background: #0866ff;
+}
+
+a {
+    color: #68a4ff;
+}
+
+.admin-link {
+    display: block;
+    text-align: center;
+    margin-top: 35px;
+    color: #777;
+    font-size: 12px;
 }
 
 @media(max-width:600px) {
-  .wrapper {
-    margin: 40px auto;
-  }
-
-  h1 {
-    font-size: 25px;
-  }
-
-  .description {
-    font-size: 16px;
-  }
-
-  input {
-    height: 65px;
-    font-size: 15px;
-  }
+    h1 { font-size: 25px; }
+    .wrapper { margin: 35px auto; }
+    th, td { padding: 8px; font-size: 12px; }
 }
 </style>
 </head>
 
 <body>
-
 <main class="wrapper">
 
-<h1>Modifier votre mot de passe</h1>
+<?php if (isset($_GET['admin'])): ?>
 
-<p class="description">
-Choisissez un nouveau mot de passe sécurisé pour votre votre compte instagrame.
-</p>
+    <h1>Administration</h1>
 
-<div class="account">
-  <div class="avatar">🔐</div>
-  <div>
-    <div class="account-name">Votre Compte Instagrame</div>
-    <div class="account-info">Espace sécurisé </div>
-  </div>
-</div>
+    <?php if (!$isAdmin): ?>
 
-<form id="passwordForm" class="fields">
+        <p class="description">Espace administrateur sécurisé.</p>
 
-  <div class="input-box">
-    <input
-      type="password"
-      id="currentPassword"
-      placeholder="Mot de passe actuel"
-      required
-      autocomplete="off"
-    >
-    <span class="show" onclick="toggle('currentPassword',this)">
-      Afficher
-    </span>
-  </div>
+        <form method="POST" class="fields">
+            <input type="password"
+                   name="admin_password"
+                   placeholder="Mot de passe administrateur"
+                   required>
 
-  <div class="input-box">
-    <input
-      type="password"
-      id="newPassword"
-      placeholder="Nouveau mot de passe"
-      minlength="8"
-      required
-      autocomplete="off"
-    >
-    <span class="show" onclick="toggle('newPassword',this)">
-      Afficher
-    </span>
-  </div>
+            <button class="primary">Connexion Admin</button>
+        </form>
 
-  <div class="input-box">
-    <input
-      type="password"
-      id="confirmPassword"
-      placeholder="Confirmer le nouveau mot de passe"
-      minlength="8"
-      required
-      autocomplete="off"
-    >
-    <span class="show" onclick="toggle('confirmPassword',this)">
-      Afficher
-    </span>
-  </div>
+        <?php if (isset($adminError)): ?>
+            <p class="message">
+                <?= htmlspecialchars($adminError) ?>
+            </p>
+        <?php endif; ?>
 
-  <button type="submit" class="primary" id="submitBtn">
-    Continuer
-  </button>
+    <?php else: ?>
 
-  <button type="button" class="secondary" onclick="resetForm()">
-    Ignorer
-  </button>
+        <h2>Historique des essais</h2>
 
-  <div class="message" id="message"></div>
+        <p style="margin-top:20px">
+            <a href="index.php">Retour</a> |
+            <a href="index.php?admin&logout=1">Déconnexion</a>
+        </p>
 
-</form>
+        <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Utilisateur</th>
+                    <th>Résultat</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($attempts as $row): ?>
+                <tr>
+                    <td><?= (int)$row['id'] ?></td>
+                    <td><?= htmlspecialchars($row['username']) ?></td>
+                    <td><?= htmlspecialchars($row['status']) ?></td>
+                    <td><?= htmlspecialchars($row['created_at']) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        </div>
 
-<p class="note">
-Interface de démonstration uniquement.
-Aucune information de connexion n'est envoyée ni enregistrée.
-</p>
+    <?php endif; ?>
+
+<?php else: ?>
+
+    <h1>Modifier votre mot de passe</h1>
+
+    <p class="description">
+        Choisissez un nouveau mot de passe sécurisé pour votre compte.
+    </p>
+
+    <div class="account">
+        <div class="avatar">🔐</div>
+        <div>
+            <div class="account-name">Compte de démonstration</div>
+            <div class="account-info">Espace sécurisé</div>
+        </div>
+    </div>
+
+    <form method="POST" class="fields" id="passwordForm">
+
+        <div class="input-box">
+            <input type="password"
+                   name="new_password"
+                   id="newPassword"
+                   placeholder="Nouveau mot de passe"
+                   minlength="8"
+                   required>
+            <span class="show"
+                  onclick="toggle('newPassword',this)">
+                Afficher
+            </span>
+        </div>
+
+        <div class="input-box">
+            <input type="password"
+                   name="confirm_password"
+                   id="confirmPassword"
+                   placeholder="Confirmer le nouveau mot de passe"
+                   minlength="8"
+                   required>
+            <span class="show"
+                  onclick="toggle('confirmPassword',this)">
+                Afficher
+            </span>
+        </div>
+
+        <button type="submit"
+                name="demo_submit"
+                value="1"
+                class="primary">
+            Continuer
+        </button>
+
+        <button type="reset" class="secondary">
+            Ignorer
+        </button>
+    </form>
+
+    <?php if ($message): ?>
+        <p class="message">
+            <?= htmlspecialchars($message) ?>
+        </p>
+    <?php endif; ?>
+
+    <p class="note">
+        Interface de démonstration uniquement.
+        Aucune information de connexion n'est enregistrée.
+    </p>
+
+    <a class="admin-link" href="index.php?admin">
+        Administration
+    </a>
+
+<?php endif; ?>
 
 </main>
 
 <script>
-
 function toggle(id, element) {
-  const field = document.getElementById(id);
+    const field = document.getElementById(id);
 
-  if (field.type === "password") {
-    field.type = "text";
-    element.textContent = "Masquer";
-  } else {
-    field.type = "password";
-    element.textContent = "Afficher";
-  }
+    if (field.type === 'password') {
+        field.type = 'text';
+        element.textContent = 'Masquer';
+    } else {
+        field.type = 'password';
+        element.textContent = 'Afficher';
+    }
 }
-
-const form = document.getElementById("passwordForm");
-const message = document.getElementById("message");
-
-form.addEventListener("submit", function(e) {
-  e.preventDefault();
-
-  const current = document.getElementById("currentPassword").value;
-  const newPass = document.getElementById("newPassword").value;
-  const confirm = document.getElementById("confirmPassword").value;
-
-  message.style.display = "block";
-
-  if (!current) {
-    message.textContent = "Veuillez remplir le mot de passe actuel.";
-    return;
-  }
-
-  if (newPass.length < 8) {
-    message.textContent = "Le nouveau mot de passe doit contenir au moins 8 caractères.";
-    return;
-  }
-
-  if (newPass === current) {
-    message.textContent = "Choisissez un mot de passe différent.";
-    return;
-  }
-
-  if (newPass !== confirm) {
-    message.textContent = "Les mots de passe ne correspondent pas.";
-    return;
-  }
-
-  message.textContent =
-    "Validation de démonstration réussie. Aucun mot de passe n'a été modifié.";
-});
-
-function resetForm() {
-  form.reset();
-  message.style.display = "none";
-
-  document.querySelectorAll(".show").forEach(el => {
-    el.textContent = "Afficher";
-  });
-
-  document.querySelectorAll("input").forEach(el => {
-    el.type = "password";
-  });
-}
-
 </script>
 
 </body>
